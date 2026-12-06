@@ -18,10 +18,10 @@
 # Contact line out entirely rather than list another organization's address,
 # and add `Contact: mailto:<address>` once the charity supplies one.
 
-Contact: mailto:clarkemoyer@freeforcharity.org
+Contact: mailto:muckfichiganfactory@gmail.com
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/.well-known/security.txt
-Canonical: https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/security.txt
-Policy: https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/vulnerability-disclosure-policy
-Acknowledgments: https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/security-acknowledgements
+Canonical: https://muckfichiganfactory.org/.well-known/security.txt
+Canonical: https://muckfichiganfactory.org/security.txt
+Policy: https://muckfichiganfactory.org/vulnerability-disclosure-policy
+Acknowledgments: https://muckfichiganfactory.org/security-acknowledgements
