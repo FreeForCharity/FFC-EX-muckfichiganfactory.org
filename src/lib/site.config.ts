@@ -200,7 +200,7 @@ export const siteConfig: SiteConfig = {
   // Empty = the footer's Donate / Volunteer links email contactEmail instead.
   donationUrl: '',
   volunteerUrl: '',
-  description: 'Muck Fichigan Factory',
+  description: 'Muck Fichigan Factory: we strive to bring people together for a common goal.',
   shortDescription: 'Muck Fichigan Factory',
   url: 'https://muckfichiganfactory.org',
   twitterHandle: '',
