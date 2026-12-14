@@ -94,7 +94,8 @@ const SRCSET_ATTRS = ['srcset', 'data-srcset', 'imagesrcset']
 
 export function relativizeHtml(pageDir, html) {
   // Keep <script> bodies verbatim.
-  const parts = html.split(/(<script\b[\s\S]*?<\/script>)/i)
+  // `</script\s*>` also matches end tags with trailing whitespace (`</script >`).
+  const parts = html.split(/(<script\b[\s\S]*?<\/script\b[^>]*>)/i)
   return parts
     .map((chunk, i) => {
       if (i % 2 === 1) {
