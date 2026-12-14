@@ -25,7 +25,15 @@
  *
  *   node scripts/ffc-static-fixes.mjs [outDir]       (default: out)
  */
-import { readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  existsSync,
+} from 'node:fs'
 import { join, posix, relative, resolve } from 'node:path'
 
 const CHARITY_EMAIL = 'muckfichiganfactory@gmail.com'
@@ -260,6 +268,21 @@ function main() {
         changedFiles++
       }
     }
+  }
+  // WordPress date archives and blog pagination answer on the live site
+  // (/2023/, /2023/11/, /2023/11/20/, /blog/page/2/) but were not captured.
+  // They only list the same three posts, so send them to the blog page.
+  for (const dir of ['2023', '2023/11', '2023/11/20', 'blog/page/2']) {
+    const file = join(outDir, dir, 'index.html')
+    if (existsSync(file)) continue
+    const up = '../'.repeat(dir.split('/').length)
+    mkdirSync(join(outDir, dir), { recursive: true })
+    writeFileSync(
+      file,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Blog – Muck Fichigan Factory</title>` +
+        `<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${up}blog/">` +
+        `<link rel="icon" href="${up}favicon.ico"></head><body><p><a href="${up}blog/">Go to the blog</a></p></body></html>\n`
+    )
   }
   // Next also exports its template not-found page at /404/ and /_not-found/
   // (FFC placeholders, FFC share card). The site's own 404.html replaces them.

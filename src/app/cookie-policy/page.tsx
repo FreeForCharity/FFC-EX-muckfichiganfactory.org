@@ -200,12 +200,12 @@ export default function CookiePolicy() {
             <p className="text-xs mt-2 text-gray-600">
               Privacy Policy:{' '}
               <a
-                href="https://www.zeffy.com/privacy"
+                href="https://support.zeffy.com/privacy-policy-6d7zh"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 underline"
               >
-                https://www.zeffy.com/privacy
+                https://support.zeffy.com/privacy-policy-6d7zh
               </a>
             </p>
           </div>
