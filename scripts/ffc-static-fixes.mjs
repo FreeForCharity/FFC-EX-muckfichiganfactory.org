@@ -189,6 +189,22 @@ export function fixCurrentMenu(pageDir, html, stripAll = false) {
   )
 }
 
+/**
+ * The theme footer is a transparent <footer> around a black group, so the
+ * template's brand-match script copies the light page background onto the
+ * "Supported by" strip. Pin the strip to the footer's black with white text.
+ * (!important, because brand-match writes inline styles after load.)
+ */
+const STRIP_CSS =
+  '<style id="ffc-strip-dark">#ffc-standard-footer{background:#000!important;color:#fff!important}</style>'
+export function darkFooterStrip(html) {
+  if (!html.includes('id="ffc-standard-footer"') || html.includes('id="ffc-strip-dark"'))
+    return html
+  if (!/<footer class="wp-block-template-part">\s*<div[^>]*has-black-background-color/i.test(html))
+    return html
+  return html.replace(/<\/head>/i, `${STRIP_CSS}\n</head>`)
+}
+
 const NEWSLETTER_JS =
   `function ffcSubscribe(f){var e=f.querySelector('input').value;` +
   `location.href='mailto:${CHARITY_EMAIL}?subject='+encodeURIComponent('Newsletter signup')` +
@@ -275,6 +291,7 @@ function main() {
       html = fixSearchForms(html)
       html = addFavicon(pageDir, html)
       html = fixCurrentMenu(pageDir, html)
+      html = darkFooterStrip(html)
       if (html !== src) {
         writeFileSync(file, html)
         changedFiles++
