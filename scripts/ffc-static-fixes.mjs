@@ -25,7 +25,7 @@
  *
  *   node scripts/ffc-static-fixes.mjs [outDir]       (default: out)
  */
-import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, posix, relative, resolve } from 'node:path'
 
 const CHARITY_EMAIL = 'muckfichiganfactory@gmail.com'
@@ -135,10 +135,32 @@ export function relativizeHtml(pageDir, html) {
 
 /** Head <link>s to WordPress endpoints that the static copy does not serve. */
 export function dropWordPressLinks(html) {
-  return html.replace(
-    /<link\b[^>]*\shref=["'][^"']*(?:wp-json|xmlrpc\.php|\/feed\/|comments\/feed|oembed)[^"']*["'][^>]*>\s*/gi,
-    ''
+  return (
+    html
+      // httrack turned dns-prefetch/preconnect hosts into local index.html paths.
+      .replace(
+        /<link\b[^>]*rel=["'](?:dns-prefetch|preconnect)["'][^>]*href=["']\.[^"']*["'][^>]*>\s*/gi,
+        ''
+      )
+      // Links into the WordPress dashboard or login cannot work on a static copy: keep the text.
+      .replace(/<a\b[^>]*href=["'][^"']*wp-(?:admin|login)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi, '$1')
+      .replace(
+        /<link\b[^>]*\shref=["'][^"']*(?:wp-json|xmlrpc\.php|\/feed\/|comments\/feed|oembed)[^"']*["'][^>]*>\s*/gi,
+        ''
+      )
   )
+}
+
+/**
+ * The WordPress site has no site icon, so browsers ask for /favicon.ico at the
+ * host root. On github.io that is the ORG site's icon, so point every page that
+ * has no icon link at this repo's favicon (the charity's logo).
+ */
+export function addFavicon(pageDir, html) {
+  if (/<link\b[^>]*rel=["'][^"']*icon/i.test(html)) return html
+  const depth = pageDir.split('/').filter(Boolean).length
+  const href = (depth ? '../'.repeat(depth) : './') + 'favicon.ico'
+  return html.replace(/<\/head>/i, `<link rel="icon" href="${href}" sizes="any">\n</head>`)
 }
 
 const NEWSLETTER_JS =
@@ -225,6 +247,7 @@ function main() {
       let html = relativizeHtml(pageDir, src)
       html = dropWordPressLinks(html)
       html = fixSearchForms(html)
+      html = addFavicon(pageDir, html)
       if (html !== src) {
         writeFileSync(file, html)
         changedFiles++
@@ -238,6 +261,10 @@ function main() {
       }
     }
   }
+  // Next also exports its template not-found page at /404/ and /_not-found/
+  // (FFC placeholders, FFC share card). The site's own 404.html replaces them.
+  for (const dir of ['404', '_not-found'])
+    rmSync(join(outDir, dir), { recursive: true, force: true })
   writeFileSync(
     join(outDir, '404.html'),
     build404(readFileSync(join(outDir, 'index.html'), 'utf8'))
