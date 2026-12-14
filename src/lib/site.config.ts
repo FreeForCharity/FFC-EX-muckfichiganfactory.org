@@ -204,7 +204,7 @@ export const siteConfig: SiteConfig = {
   shortDescription: 'Muck Fichigan Factory',
   url: 'https://muckfichiganfactory.org',
   twitterHandle: '',
-  contactEmail: '',
+  contactEmail: 'muckfichiganfactory@gmail.com',
   keywords: ['Muck Fichigan Factory'],
   themeColor: '#ffffff',
   vulnerabilityDisclosurePath: '/vulnerability-disclosure-policy',
@@ -223,7 +223,6 @@ export const siteConfig: SiteConfig = {
   // charities by default. Set it only for a genuine "a project of"
   // fiscal-sponsorship relationship.
   pending: [
-    'email',
     'phone',
     'address',
     'ein',

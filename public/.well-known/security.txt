@@ -18,6 +18,7 @@
 # Contact line out entirely rather than list another organization's address,
 # and add `Contact: mailto:<address>` once the charity supplies one.
 
+Contact: mailto:muckfichiganfactory@gmail.com
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://muckfichiganfactory.org/.well-known/security.txt
