@@ -171,6 +171,24 @@ export function addFavicon(pageDir, html) {
   return html.replace(/<\/head>/i, `<link rel="icon" href="${href}" sizes="any">\n</head>`)
 }
 
+/**
+ * Policy pages and 404.html reuse the home page's header, so the menu still
+ * marks Home as the current page. Keep a menu link's current-page marker only
+ * when the link points at the page it is on (never on the 404 page).
+ */
+export function fixCurrentMenu(pageDir, html, stripAll = false) {
+  const here = normalizeFromRoot(pageDir, '.').replace(/\/$/, '')
+  return html.replace(
+    /<li\b([^>]*\bcurrent-menu-item\b[^>]*)>(\s*<a\b[^>]*?)\saria-current="page"([^>]*>)/gi,
+    (all, li, aOpen, aRest) => {
+      const href = /\bhref="([^"]*)"/i.exec(aOpen + aRest)?.[1] ?? ''
+      const target = normalizeFromRoot(pageDir, href.replace(/index\.html$/, '')).replace(/\/$/, '')
+      if (target === here && !stripAll) return all
+      return `<li${li.replace(/\s*\bcurrent-menu-item\b/, '')}>${aOpen}${aRest}`
+    }
+  )
+}
+
 const NEWSLETTER_JS =
   `function ffcSubscribe(f){var e=f.querySelector('input').value;` +
   `location.href='mailto:${CHARITY_EMAIL}?subject='+encodeURIComponent('Newsletter signup')` +
@@ -256,6 +274,7 @@ function main() {
       html = dropWordPressLinks(html)
       html = fixSearchForms(html)
       html = addFavicon(pageDir, html)
+      html = fixCurrentMenu(pageDir, html)
       if (html !== src) {
         writeFileSync(file, html)
         changedFiles++
@@ -290,7 +309,7 @@ function main() {
     rmSync(join(outDir, dir), { recursive: true, force: true })
   writeFileSync(
     join(outDir, '404.html'),
-    build404(readFileSync(join(outDir, 'index.html'), 'utf8'))
+    fixCurrentMenu('/', build404(readFileSync(join(outDir, 'index.html'), 'utf8')), true)
   )
   console.log(`ffc-static-fixes: rewrote ${changedFiles} files, rebuilt 404.html`)
 }
